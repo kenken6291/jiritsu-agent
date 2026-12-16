@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>自律エージェント工房</title>
+<meta name="theme-color" content="#1f3a5f">
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#1d2433;--sub:#66708a;--line:#dfe4ee;--pri:#2b5fd9;--pri2:#e8efff;--ok:#1f9d63;--warn:#d98a00;--ng:#d64545;--r:14px}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6;padding-bottom:84px}
+header{background:linear-gradient(135deg,#1f3a5f,#2b5fd9);color:#fff;padding:14px 16px 16px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:18px;letter-spacing:.04em}
+header p{margin:2px 0 0;font-size:12px;opacity:.85}
+#conn{position:absolute;right:16px;top:18px;font-size:12px;background:rgba(255,255,255,.18);padding:2px 10px;border-radius:99px}
+main{max-width:760px;margin:0 auto;padding:14px}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+h2{font-size:16px;margin:4px 0 10px}
+h3{font-size:14px;margin:12px 0 6px;color:var(--sub)}
+textarea,input,select{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
+button{font:inherit;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--pri);color:#fff;font-weight:600}
+button.sub{background:var(--pri2);color:var(--pri)}
+button.ng{background:#fdeaea;color:var(--ng)}
+button.ok{background:var(--ok)}
+button:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{background:var(--pri2);color:var(--pri);border-radius:99px;padding:5px 12px;font-size:13px;cursor:pointer;border:0;font-weight:500}
+.note{font-size:12px;color:var(--sub)}
+.badge{display:inline-block;font-size:11px;padding:1px 8px;border-radius:99px;font-weight:700;white-space:nowrap}
+.s-queued{background:#eef0f5;color:#5b6478}.s-running{background:#e3edff;color:var(--pri)}
+.s-waiting_user{background:#fff3d6;color:var(--warn)}.s-done{background:#dff5ea;color:var(--ok)}
+.s-failed,.s-cancelled{background:#fdeaea;color:var(--ng)}
+.task{cursor:pointer}
+.task .goal{font-weight:600;margin:4px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{font-size:12px;color:var(--sub)}
+pre{white-space:pre-wrap;word-break:break-word;background:#f7f8fb;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;margin:8px 0;max-height:320px;overflow:auto;font-family:inherit}
+.log{font-size:12px;border-left:3px solid var(--line);padding:4px 8px;margin:4px 0;word-break:break-word}
+.log.call{border-color:var(--pri)}.log.result{border-color:#9fb3dc}.log.think{border-color:var(--warn)}
+.log.error{border-color:var(--ng)}.log.approval{border-color:var(--ok)}
+.log b{font-weight:700}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav button{flex:1;background:none;color:var(--sub);border-radius:0;padding:8px 2px 10px;font-size:11px;font-weight:600;position:relative}
+nav button span{display:block;font-size:20px;line-height:1.2}
+nav button.on{color:var(--pri)}
+.dot{position:absolute;top:4px;right:calc(50% - 20px);background:var(--ng);color:#fff;font-size:10px;border-radius:99px;padding:0 5px;min-width:16px}
+.mini-ico{font-size:28px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:var(--pri2);border-radius:12px;flex:0 0 44px}
+.mini-head{display:flex;gap:10px;align-items:center}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:13px}
+.tools label{display:flex;gap:6px;align-items:center;margin:0;color:var(--ink)}
+.tools input{width:auto}
+.modal{position:fixed;inset:0;background:rgba(20,28,45,.45);display:none;z-index:20;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.modal .sheet{background:var(--bg);width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px}
+.x{float:right;background:none;color:var(--sub);font-size:22px;padding:0 6px}
+a{color:var(--pri);word-break:break-all}
+.empty{color:var(--sub);text-align:center;padding:24px 0;font-size:14px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#1d2433;color:#fff;padding:8px 16px;border-radius:99px;font-size:13px;display:none;z-index:30;max-width:90%}
+</style>
+</head>
+<body>
+<header>
+  <h1>🛰 自律エージェント工房</h1>
+  <p>ゴールを渡すだけ。Gmail・カレンダー・ドライブを横断してクラウドで実行</p>
+  <div id="conn">未接続</div>
+</header>
+
+<main>
+<!-- ===== ゴール指示 ===== -->
+<section id="v-goal" class="on">
+  <div class="card">
+    <h2>🎯 ゴールを伝える</h2>
+    <textarea id="goal" placeholder="例：今週届いたサークルへの問い合わせメールを探して、それぞれに丁寧な返信の下書きを作って"></textarea>
+    <div class="chips" id="tpl"></div>
+    <label>担当</label>
+    <select id="goalMini"><option value="">汎用エージェント（すべてのツール）</option></select>
+    <div class="row" style="margin-top:12px"><button id="btnGo">▶ ゴールを渡す</button></div>
+    <p class="note">送信・招待は必ず「承認」タブで確認してから実行されます。依頼後は画面を閉じてもクラウドで作業が続きます（5分ごとに進行）。</p>
+  </div>
+  <div class="card">
+    <h2>📋 進行中</h2>
+    <div id="activeList"><div class="empty">進行中のタスクはありません</div></div>
+  </div>
+</section>
+
+<!-- ===== タスク ===== -->
+<section id="v-tasks">
+  <div class="row" style="margin-bottom:10px"><button class="sub" id="btnReload">↻ 更新</button><button class="sub" id="btnRunNow">⚡ 今すぐ実行</button></div>
+  <div id="taskList"></div>
+</section>
+
+<!-- ===== 承認 ===== -->
+<section id="v-approvals">
+  <div class="card"><h2>✅ 承認待ち</h2><p class="note">エージェントが作った下書きです。承認すると送信／予定作成が実行されます。</p></div>
+  <div id="apList"></div>
+  <h3>処理済み（最近）</h3>
+  <div id="apDone"></div>
+</section>
+
+<!-- ===== ミニズ ===== -->
+<section id="v-minis">
+  <div class="card">
+    <h2>🤖 ミニズ（小型エージェント）</h2>
+    <p class="note">役割を言葉で書くだけで作れる専用エージェント。Gmailで自分宛てメールや返信に <b>@名前 指示</b> と書くと起動します（5分以内）。定型ゴールと時刻を設定すると毎日自動で動きます。</p>
+    <div class="row"><button id="btnNewMini">＋ 新しいミニ</button><button class="sub" id="btnPresets">おすすめを追加</button></div>
+  </div>
+  <div id="miniList"></div>
+</section>
+
+<!-- ===== 記憶 ===== -->
+<section id="v-memory">
+  <div class="card">
+    <h2>💡 好みの記憶</h2>
+    <p class="note">文体・署名・形式など。エージェントが自動で覚えるほか、ここで追加できます。</p>
+    <div class="row"><input id="prefText" placeholder="例：メールの結びは「よろしくお願いいたします。ケン」"><button id="btnAddPref" style="flex:0 0 auto">追加</button></div>
+    <div id="prefList" style="margin-top:8px"></div>
+  </div>
+  <div class="card"><h2>🧩 スキル（エージェントが書き出した手順）</h2><div id="skillList"></div></div>
+  <div class="card"><h2>🕘 実行履歴</h2><div id="histList"></div></div>
+</section>
+
+<!-- ===== 設定 ===== -->
+<section id="v-settings">
+  <div class="card">
+    <h2>⚙ 接続設定</h2>
+    <label>GAS ウェブアプリURL</label>
+    <input id="cfgUrl" placeholder="https://script.google.com/macros/s/xxxx/exec">
+    <label>アクセストークン（setup() 実行ログに表示）</label>
+    <input id="cfgToken" type="password">
+    <div class="row" style="margin-top:12px"><button id="btnSave">保存して接続テスト</button></div>
+    <div id="infoBox" class="note" style="margin-top:10px"></div>
+  </div>
+</section>
+</main>
+
+<nav>
+  <button data-v="goal" class="on"><span>🎯</span>指示</button>
+  <button data-v="tasks"><span>📋</span>タスク</button>
+  <button data-v="approvals"><span>✅</span>承認<i class="dot" id="apDot" style="display:none"></i></button>
+  <button data-v="minis"><span>🤖</span>ミニズ</button>
+  <button data-v="memory"><span>💡</span>記憶</button>
+  <button data-v="settings"><span>⚙</span>設定</button>
+</nav>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 基本 ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const linkify = s => esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+const cfg = { url: localStorage.getItem('ja_url') || '', token: localStorage.getItem('ja_token') || '' };
+let MINIS = [];
+let currentView = 'goal';
+let openTaskId = null;
+
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.style.display='block'; clearTimeout(toast._t); toast._t=setTimeout(()=>t.style.display='none',2600); }
+
+async function api(action, data = {}) {
+  if (!cfg.url || !cfg.token) throw new Error('設定タブでURLとトークンを入力してください');
+  const res = await fetch(cfg.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: cfg.token, action, ...data }) });
+  const j = await res.json();
+  if (!j.ok) throw new Error(j.error || 'エラー');
+  return j.data;
+}
+
+const STATUS = { queued:'待機中', running:'実行中', waiting_user:'質問あり', done:'完了', failed:'失敗', cancelled:'中止' };
+const badge = s => `<span class="badge s-${esc(s)}">${esc(STATUS[s] || s)}</span>`;
+const when = s => s ? String(s).slice(5,16).replace('T',' ') : '';
+
+const TOOL_LABELS = {
+  gmail_search:'Gmail検索', gmail_read:'メールを読む', gmail_create_draft:'メール下書き(承認制)', contacts_find:'宛先を特定',
+  calendar_list_events:'予定一覧', calendar_find_free_slots:'空き時間検索', calendar_propose_event:'予定作成(承認制)',
+  drive_search:'ドライブ検索', docs_create:'ドキュメント作成', docs_read:'ドキュメントを読む', docs_append:'ドキュメント追記',
+  sheets_create:'シート作成', sheets_read:'シートを読む', sheets_append:'シート追記'
+};
+
+const TEMPLATES = [
+  ['📮 問い合わせ返信', '過去3日間に届いた、まだ返信していない質問・問い合わせメールを探して、それぞれに丁寧な返信の下書きを作ってください。最後に一覧で報告してください。'],
+  ['📅 日程調整', '〇〇さんと来週60分の打ち合わせをしたいです。過去のメールから〇〇さんのアドレスを特定し、私の空き時間から候補を3つ選んで日程調整メールの下書きを作ってください。'],
+  ['🗂 質問を集約', '過去2週間のメールで受けた質問をすべて集め、スプレッドシートにトピック別に分類して整理してください（日付・差出人・要約・トピック）。'],
+  ['🌅 今日のまとめ', '今日と明日の予定、返信が必要そうな未読メール、承認待ちの作業を1ページのドキュメントにまとめてください。'],
+  ['📝 企画書の叩き台', '〇〇イベントの企画書の叩き台をドキュメントで作ってください。目的・対象・日程案・準備物・役割分担・予算の見出しで。'],
+];
+
+const PRESETS = [
+  { icon:'📮', name:'問い合わせ係', role:'受信トレイから、返信が必要な質問・問い合わせメールを見つけ、相手の質問に正確に答える丁寧な返信下書きを作る。分からない点は推測で断言せず「確認してご連絡します」とする。',
+    tools:['gmail_search','gmail_read','gmail_create_draft','drive_search','docs_read'], standingGoal:'過去24時間に届いた、返信が必要な質問・問い合わせメールに返信下書きを作り、件数と要点を報告する。', scheduleHour:8, scheduleDays:'毎日', enabled:true },
+  { icon:'📅', name:'日程調整係', role:'名前から過去メールで相手のアドレスを特定し、自分の空き時間を照合して候補日時を3つ提示する日程調整メールの下書きを作る。確定したら予定作成を承認キューに入れる。',
+    tools:['contacts_find','gmail_search','gmail_read','gmail_create_draft','calendar_list_events','calendar_find_free_slots','calendar_propose_event'], standingGoal:'', scheduleHour:'', scheduleDays:'毎日', enabled:true },
+  { icon:'🌅', name:'朝ブリーフィング', role:'その日の予定・重要そうな未読メール・締め切りの近い話題を、短く読みやすい1ページのドキュメントにまとめる。',
+    tools:['calendar_list_events','gmail_search','gmail_read','docs_create'], standingGoal:'今日と明日の予定、返信が必要そうな未読メール上位5件、注意点を「朝のブリーフィング（日付）」ドキュメントにまとめ、URLを報告する。', scheduleHour:7, scheduleDays:'毎日', enabled:true },
+  { icon:'🗂', name:'質問集約係', role:'メールで受けた質問を集め、スプレッドシートにトピック別に分類・整理する。重複する質問はまとめる。',
+    tools:['gmail_search','gmail_read','sheets_create','sheets_append','sheets_read'], standingGoal:'', scheduleHour:'', scheduleDays:'毎日', enabled:true },
+  { icon:'🤝', name:'ウェルカムバディ', role:'新しく参加したメンバーに、歓迎メール（下書き）と最初の30日間のロードマップ（ドキュメント）を用意し、次回の定例会の案内も添える。',
+    tools:['contacts_find','gmail_search','gmail_read','gmail_create_draft','docs_create','calendar_list_events'], standingGoal:'', scheduleHour:'', scheduleDays:'毎日', enabled:true },
+];
+
+/* ================= 画面切替 ================= */
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.dataset.v));
+function show(v) {
+  currentView = v;
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  refresh();
+}
+async function refresh() {
+  try {
+    if (currentView === 'goal' || currentView === 'tasks') await loadTasks();
+    if (currentView === 'approvals') await loadApprovals();
+    if (currentView === 'minis') await loadMinis();
+    if (currentView === 'memory') await loadMemory();
+  } catch (e) { toast(e.message); }
+  updateApDot();
+}
+
+/* ================= ゴール ================= */
+$('#tpl').innerHTML = TEMPLATES.map((t,i)=>`<button class="chip" data-i="${i}">${esc(t[0])}</button>`).join('');
+$('#tpl').onclick = e => { const i = e.target.dataset.i; if (i != null) { $('#goal').value = TEMPLATES[i][1]; $('#goal').focus(); } };
+$('#btnGo').onclick = async () => {
+  const goal = $('#goal').value.trim(); if (!goal) return toast('ゴールを入力してください');
+  $('#btnGo').disabled = true;
+  try { await api('createTask', { goal, miniId: $('#goalMini').value }); $('#goal').value=''; toast('受け付けました。クラウドで実行します'); loadTasks(); }
+  catch (e) { toast(e.message); } finally { $('#btnGo').disabled = false; }
+};
+
+/* ================= タスク ================= */
+function taskCard(t) {
+  const mini = MINIS.find(m => m.id === t.miniId);
+  return `<div class="card task" data-id="${esc(t.id)}">
+    <div class="row" style="justify-content:space-between"><div style="flex:0 0 auto">${badge(t.status)} ${mini ? esc(mini.icon+' '+mini.name) : ''}</div><div class="meta" style="flex:0 0 auto;text-align:right">${when(t.updatedAt)}・${esc(t.steps||0)}ステップ</div></div>
+    <div class="goal">${esc(t.goal)}</div>
+    ${t.status==='waiting_user' ? `<div class="meta">❓ ${esc(t.question)}</div>` : ''}
+    ${t.summary && t.status!=='running' ? `<div class="meta">${esc(String(t.summary).slice(0,90))}…</div>` : ''}
+  </div>`;
+}
+async function loadTasks() {
+  if (!MINIS.length) { try { MINIS = await api('listMinis'); fillMiniSelect(); } catch(e){} }
+  const list = await api('listTasks');
+  $('#taskList').innerHTML = list.length ? list.map(taskCard).join('') : '<div class="empty">まだタスクはありません</div>';
+  const act = list.filter(t => ['queued','running','waiting_user'].includes(t.status));
+  $('#activeList').innerHTML = act.length ? act.map(taskCard).join('') : '<div class="empty">進行中のタスクはありません</div>';
+}
+document.addEventListener('click', e => { const c = e.target.closest('.task'); if (c) openTask(c.dataset.id); });
+$('#btnReload').onclick = refresh;
+$('#btnRunNow').onclick = async () => { try { await api('runNow'); toast('まもなく実行します（〜1分）'); } catch(e){ toast(e.message); } };
+
+async function openTask(id) {
+  openTaskId = id;
+  $('#sheet').innerHTML = '<div class="empty">読み込み中…</div>'; $('#modal').classList.add('on');
+  try {
+    const { task: t, logs, approvals } = await api('getTask', { id });
+    const lg = logs.map(l => `<div class="log ${esc(l.type)}"><b>${esc(logLabel(l))}</b> <span class="meta">${when(l.time)}</span><br>${linkify(String(l.detail).slice(0,600))}</div>`).join('');
+    $('#sheet').innerHTML = `<button class="x" onclick="closeModal()">×</button>
+      <h2>${badge(t.status)} タスク詳細</h2>
+      <h3>ゴール</h3><pre>${esc(t.goal)}</pre>
+      ${t.summary ? `<h3>結果</h3><pre>${linkify(t.summary)}</pre>` : ''}
+      ${t.status==='waiting_user' ? `<div class="card"><b>❓ エージェントからの質問</b><p>${esc(t.question)}</p><textarea id="ans" style="min-height:70px"></textarea><div class="row" style="margin-top:8px"><button onclick="answer('${esc(t.id)}')">回答して再開</button></div></div>` : ''}
+      ${approvals.length ? `<h3>承認項目</h3>${approvals.map(a=>`<div class="meta">${a.status==='pending'?'⏳':a.status==='approved'?'✅':'✖'} ${esc(a.title)}</div>`).join('')}` : ''}
+      <h3>作業ログ（${logs.length}）</h3>${lg || '<div class="empty">まだログはありません</div>'}
+      <div class="row" style="margin-top:14px">${['queued','running','waiting_user'].includes(t.status)?`<button class="ng" onclick="cancelTask('${esc(t.id)}')">中止</button>`:''}<button class="sub" onclick="openTask('${esc(t.id)}')">↻ 更新</button></div>`;
+  } catch (e) { $('#sheet').innerHTML = `<button class="x" onclick="closeModal()">×</button><p>${esc(e.message)}</p>`; }
+}
+function logLabel(l){
+  const m = { call:'🔧 '+(TOOL_LABELS[l.name]||l.name), result:'↳ 結果', think:'💭 思考', system:'ℹ '+l.name, error:'⚠ エラー', approval:'✅ 承認', user:'🙋 回答' };
+  return m[l.type] || l.type;
+}
+function closeModal(){ $('#modal').classList.remove('on'); openTaskId = null; }
+$('#modal').onclick = e => { if (e.target.id === 'modal') closeModal(); };
+async function answer(id){ const a = $('#ans').value.trim(); if(!a) return; try{ await api('answerTask',{id,answer:a}); toast('回答しました。再開します'); openTask(id); }catch(e){ toast(e.message); } }
+async function cancelTask(id){ if(!confirm('このタスクを中止しますか？')) return; try{ await api('cancelTask',{id}); toast('中止しました'); openTask(id); loadTasks(); }catch(e){ toast(e.message); } }
+
+/* ================= 承認 ================= */
+async function loadApprovals() {
+  const all = await api('listApprovals', {});
+  const pend = all.filter(a => a.status === 'pending');
+  $('#apList').innerHTML = pend.length ? pend.map(a => {
+    const p = JSON.parse(a.payload || '{}');
+    const body = a.kind === 'gmail_send'
+      ? `<div class="meta">宛先：${esc(p.to)}<br>件名：${esc(p.subject)}</div><pre>${esc(p.body)}</pre><a href="https://mail.google.com/mail/u/0/#drafts?compose=${encodeURIComponent(p.messageId||'')}" target="_blank" rel="noopener">Gmailの下書きで開いて編集</a>`
+      : `<div class="meta">日時：${esc(String(p.start).replace('T',' ').slice(0,16))} 〜 ${esc(String(p.end).slice(11,16))}<br>場所：${esc(p.location||'-')}<br>ゲスト：${esc((p.guests||[]).join(', ')||'なし')}</div>${p.description?`<pre>${esc(p.description)}</pre>`:''}`;
+    return `<div class="card"><b>${a.kind==='gmail_send'?'✉':'📅'} ${esc(a.title)}</b><div class="meta">${when(a.createdAt)}</div>${body}
+      <div class="row" style="margin-top:10px"><button class="ok" onclick="decide('${esc(a.id)}','approve')">${a.kind==='gmail_send'?'承認して送信':'承認して作成'}</button><button class="ng" onclick="decide('${esc(a.id)}','reject')">却下</button></div></div>`;
+  }).join('') : '<div class="empty">承認待ちはありません</div>';
+  const done = all.filter(a => a.status !== 'pending').slice(0, 15);
+  $('#apDone').innerHTML = done.map(a => `<div class="meta">${a.status==='approved'?'✅':'✖'} ${when(a.createdAt)} ${esc(a.title)} ${a.result?'— '+esc(a.result):''}</div>`).join('') || '<div class="empty">なし</div>';
+  setApDot(pend.length);
+}
+async function decide(id, decision) {
+  let deleteDraft = false;
+  if (decision === 'approve' && !confirm('実行します。よろしいですか？（メールは即送信されます）')) return;
+  if (decision === 'reject') deleteDraft = confirm('Gmailの下書きも削除しますか？（キャンセル＝下書きは残す）');
+  try { const r = await api('decideApproval', { id, decision, deleteDraft }); toast(r.result || '処理しました'); loadApprovals(); } catch(e){ toast(e.message); }
+}
+function setApDot(n){ const d=$('#apDot'); d.style.display = n ? 'block':'none'; d.textContent = n; }
+async function updateApDot(){ if(!cfg.url) return; try{ const p = await api('listApprovals',{status:'pending'}); setApDot(p.length); }catch(e){} }
+
+/* ================= ミニズ ================= */
+function fillMiniSelect(){
+  const v = $('#goalMini').value;
+  $('#goalMini').innerHTML = '<option value="">汎用エージェント（すべてのツール）</option>' + MINIS.filter(m=>String(m.enabled).toUpperCase()==='TRUE').map(m=>`<option value="${esc(m.id)}">${esc(m.icon+' '+m.name)}</option>`).join('');
+  $('#goalMini').value = v;
+}
+async function loadMinis() {
+  MINIS = await api('listMinis'); fillMiniSelect();
+  $('#miniList').innerHTML = MINIS.length ? MINIS.map(m => {
+    const on = String(m.enabled).toUpperCase()==='TRUE';
+    const sch = m.scheduleHour!=='' && m.standingGoal ? `⏰ ${esc(m.scheduleDays)} ${esc(m.scheduleHour)}時` : '手動・メンションのみ';
+    return `<div class="card"><div class="mini-head"><div class="mini-ico">${esc(m.icon)}</div><div style="flex:1"><b>@${esc(m.name)}</b> ${on?'':'<span class="badge s-cancelled">停止中</span>'}<div class="meta">${sch}</div></div></div>
+      <p class="meta" style="margin:8px 0">${esc(m.role)}</p>
+      <div class="row"><button class="sub" onclick="editMini('${esc(m.id)}')">編集</button><button onclick="runMini('${esc(m.id)}')">▶ 実行</button></div></div>`;
+  }).join('') : '<div class="empty">まだミニズはありません。「おすすめを追加」から始めると簡単です</div>';
+}
+$('#btnNewMini').onclick = () => editMini(null);
+$('#btnPresets').onclick = async () => {
+  if (!confirm('おすすめのミニズ5体（問い合わせ係・日程調整係・朝ブリーフィング・質問集約係・ウェルカムバディ）を追加しますか？')) return;
+  try {
+    const names = MINIS.map(m=>m.name);
+    for (const p of PRESETS) if (!names.includes(p.name)) await api('saveMini', { mini: p });
+    toast('追加しました'); loadMinis();
+  } catch(e){ toast(e.message); }
+};
+function editMini(id) {
+  const m = MINIS.find(x => x.id === id) || { icon:'🤖', name:'', role:'', tools:'', standingGoal:'', scheduleHour:'', scheduleDays:'毎日', enabled:'TRUE' };
+  const tools = String(m.tools||'').split(',').filter(Boolean);
+  const hours = ['<option value="">なし</option>'].concat([...Array(24).keys()].map(h=>`<option value="${h}" ${String(m.scheduleHour)===String(h)?'selected':''}>${h}時</option>`)).join('');
+  $('#sheet').innerHTML = `<button class="x" onclick="closeModal()">×</button><h2>${id?'ミニを編集':'新しいミニ'}</h2>
+    <div class="row"><div style="flex:0 0 80px"><label>アイコン</label><input id="mIcon" value="${esc(m.icon)}"></div><div><label>名前（@で呼ぶ名前・空白なし）</label><input id="mName" value="${esc(m.name)}"></div></div>
+    <label>役割（言葉で説明）</label><textarea id="mRole">${esc(m.role)}</textarea>
+    <label>使えるツール（未選択＝すべて）</label><div class="tools">${Object.entries(TOOL_LABELS).map(([k,v])=>`<label><input type="checkbox" value="${k}" ${tools.includes(k)?'checked':''}>${esc(v)}</label>`).join('')}</div>
+    <label>定型ゴール（定期実行・▶実行で使う）</label><textarea id="mGoal" style="min-height:70px">${esc(m.standingGoal)}</textarea>
+    <div class="row"><div><label>定期実行の時刻</label><select id="mHour">${hours}</select></div><div><label>曜日</label><input id="mDays" value="${esc(m.scheduleDays||'毎日')}" placeholder="毎日／平日／月水金"></div></div>
+    <label><input type="checkbox" id="mOn" style="width:auto" ${String(m.enabled).toUpperCase()==='TRUE'?'checked':''}> 有効</label>
+    <div class="row" style="margin-top:12px"><button onclick="saveMini('${esc(id||'')}')">保存</button>${id?`<button class="ng" onclick="delMini('${esc(id)}')">削除</button>`:''}</div>`;
+  $('#modal').classList.add('on');
+}
+async function saveMini(id) {
+  const mini = { id: id || undefined, icon: $('#mIcon').value.trim() || '🤖', name: $('#mName').value.trim(), role: $('#mRole').value.trim(),
+    tools: [...document.querySelectorAll('.tools input:checked')].map(i=>i.value), standingGoal: $('#mGoal').value.trim(),
+    scheduleHour: $('#mHour').value, scheduleDays: $('#mDays').value.trim() || '毎日', enabled: $('#mOn').checked };
+  try { await api('saveMini', { mini }); closeModal(); toast('保存しました'); loadMinis(); } catch(e){ toast(e.message); }
+}
+async function delMini(id){ if(!confirm('削除しますか？')) return; try{ await api('deleteMini',{id}); closeModal(); loadMinis(); }catch(e){ toast(e.message); } }
+async function runMini(id) {
+  const m = MINIS.find(x=>x.id===id);
+  const goal = prompt(`@${m.name} に渡すゴール（空欄＝定型ゴール）`, '');
+  if (goal === null) return;
+  try { await api('runMini', { id, goal }); toast('受け付けました'); } catch(e){ toast(e.message); }
+}
+
+/* ================= 記憶 ================= */
+async function loadMemory() {
+  const { prefs, skills, history } = await api('listMemory');
+  $('#prefList').innerHTML = prefs.length ? prefs.map(p=>`<div class="row" style="border-bottom:1px solid var(--line);padding:6px 0"><div>${esc(p.text)} <span class="meta">${p.source==='user'?'手動':'自動'}</span></div><button class="ng" style="flex:0 0 auto;padding:4px 10px" onclick="delPref('${esc(p.id)}')">削除</button></div>`).join('') : '<div class="empty">まだありません</div>';
+  $('#skillList').innerHTML = skills.length ? skills.map(s=>`<details style="border-bottom:1px solid var(--line);padding:6px 0"><summary><b>${esc(s.name)}</b> <span class="meta">${esc(s.description)}</span></summary><pre>${esc(s.steps)}</pre><button class="ng" onclick="delSkill(this.dataset.n)" data-n="${esc(s.name)}">削除</button></details>`).join('') : '<div class="empty">エージェントが手順を覚えるとここに並びます</div>';
+  $('#histList').innerHTML = history.length ? history.map(h=>`<div style="border-bottom:1px solid var(--line);padding:6px 0"><div class="meta">${when(h.date)} ${h.miniName?'@'+esc(h.miniName):''}</div><div>${esc(String(h.goal).slice(0,80))}</div><div class="meta">${linkify(String(h.summary).slice(0,200))}</div></div>`).join('') : '<div class="empty">まだありません</div>';
+}
+$('#btnAddPref').onclick = async () => { const text=$('#prefText').value.trim(); if(!text) return; try{ await api('addPref',{text}); $('#prefText').value=''; loadMemory(); }catch(e){ toast(e.message); } };
+async function delPref(id){ try{ await api('deletePref',{id}); loadMemory(); }catch(e){ toast(e.message); } }
+async function delSkill(name){ if(!confirm('スキル「'+name+'」を削除しますか？')) return; try{ await api('deleteSkill',{name}); loadMemory(); }catch(e){ toast(e.message); } }
+
+/* ================= 設定 ================= */
+$('#cfgUrl').value = cfg.url; $('#cfgToken').value = cfg.token;
+$('#btnSave').onclick = async () => {
+  cfg.url = $('#cfgUrl').value.trim(); cfg.token = $('#cfgToken').value.trim();
+  localStorage.setItem('ja_url', cfg.url); localStorage.setItem('ja_token', cfg.token);
+  await testConn(true);
+};
+async function testConn(verbose) {
+  try {
+    const i = await api('info');
+    $('#conn').textContent = '接続中';
+    $('#infoBox').innerHTML = `✅ 接続OK<br>アカウント：${esc(i.email)}<br>モデル：${esc(i.model)} ${i.hasKey?'':'<b style="color:var(--ng)">（GEMINI_API_KEY未設定）</b>'}<br><a href="${esc(i.sheetUrl)}" target="_blank">データ（スプレッドシート）</a> ／ <a href="${esc(i.folderUrl)}" target="_blank">成果物フォルダ</a>`;
+    if (verbose) toast('接続できました');
+    return true;
+  } catch (e) { $('#conn').textContent = '未接続'; if (verbose) { $('#infoBox').textContent = '❌ ' + e.message; } return false; }
+}
+
+/* ================= 起動 ================= */
+(async () => {
+  if (!cfg.url) { show('settings'); return; }
+  if (await testConn(false)) { try { MINIS = await api('listMinis'); fillMiniSelect(); } catch(e){} refresh(); }
+})();
+setInterval(() => { if (document.visibilityState === 'visible' && cfg.url && ['goal','tasks','approvals'].includes(currentView)) { refresh(); if (openTaskId && !$('#sheet').contains(document.activeElement)) openTask(openTaskId); } }, 20000);
+</script>
+</body>
+</html>
