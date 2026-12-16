@@ -27,6 +27,7 @@ Workspace のプランやロールアウトの順番に関係なく、個人の 
 jiritsu-agent/
 ├─ index.html          … GitHub Pages に置くフロント（スマホ対応）
 ├─ config.js           … GAS の URL を書く設定ファイル
+├─ manual.html         … 操作説明書（アプリ右上「📘 使い方」から開く）
 ├─ README.md
 └─ gas/
    ├─ Code.gs          … GAS 本体
@@ -50,7 +51,7 @@ jiritsu-agent/
    表示された `/exec` の URL を控えます。
    ⚠ **Code.gs を直したら、「デプロイを管理」→ 編集 → バージョン「新バージョン」で更新してください。** 保存だけでは反映されません。
 5. **フロントを公開する**
-   `config.js` の `GAS_URL` に `/exec` の URL を書き、`index.html` と `config.js` を GitHub リポジトリ `jiritsu-agent` に push し、Pages を有効にします（`kenken6291.github.io/jiritsu-agent`）。
+   `config.js` の `GAS_URL` に `/exec` の URL を書き、`index.html`・`config.js`・`manual.html` を GitHub リポジトリ `jiritsu-agent` に push し、Pages を有効にします（`kenken6291.github.io/jiritsu-agent`）。
 6. **アプリで接続する**
    ⚙ 設定タブにトークンを入力し、「保存して接続テスト」を押します。
 
@@ -83,3 +84,8 @@ jiritsu-agent/
 - 1 タスクの上限は 40 ステップです（`MAX_STEPS`）。大きな仕事はゴールを分けて依頼してください。
 - GAS の 1 日あたりの割り当て（Gmail の読み取り回数、トリガーの実行時間）に注意してください。無料アカウントのトリガー実行時間は 1 日 90 分です。
 - 何もしないときも 5 分ごとにトリガーが走ります。重いと感じたら、setup() 内の `everyMinutes(5)` を 10 や 15 に変更してください。
+
+## バージョン
+- フロント：`index.html` の `APP_VERSION`（現在 v1.2.0）
+- GAS：`Code.gs` の `GAS_VERSION`（現在 v1.1.0）
+- `index.html` の `REQUIRED_GAS_VERSION` より GAS が古いと、画面に ⚠ が出ます。フロントだけを直したときは、GAS を再デプロイする必要はありません。

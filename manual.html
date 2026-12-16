@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>操作説明書｜自律エージェント工房</title>
+<meta name="theme-color" content="#1f3a5f">
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#1d2433;--sub:#66708a;--line:#dfe4ee;--pri:#2b5fd9;--pri2:#e8efff;--ok:#1f9d63;--warn:#d98a00;--ng:#d64545}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.8}
+header{background:linear-gradient(135deg,#1f3a5f,#2b5fd9);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px}
+header h1{margin:0;font-size:17px;flex:1}
+header a{color:#fff;text-decoration:none;background:rgba(255,255,255,.18);padding:4px 12px;border-radius:99px;font-size:13px;white-space:nowrap}
+main{max-width:760px;margin:0 auto;padding:14px 14px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 8px;padding-bottom:6px;border-bottom:2px solid var(--pri2)}
+h3{font-size:15px;margin:16px 0 4px;color:var(--pri)}
+p{margin:6px 0}
+ol,ul{padding-left:1.4em;margin:6px 0}
+li{margin:3px 0}
+.toc{display:flex;flex-wrap:wrap;gap:6px}
+.toc a{background:var(--pri2);color:var(--pri);text-decoration:none;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:600}
+.tabs{display:grid;grid-template-columns:44px 1fr;gap:6px 10px;align-items:start}
+.tabs .i{font-size:24px;text-align:center;line-height:1.3}
+.ex{background:#f7f8fb;border:1px solid var(--line);border-left:4px solid var(--pri);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px}
+.ex.ng{border-left-color:var(--ng)}
+.ex.ok{border-left-color:var(--ok)}
+.tip{background:#fff8e6;border:1px solid #f3dca4;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px}
+.warn{background:#fdeeee;border:1px solid #f2c3c3;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px}
+code{background:#eef1f7;border-radius:5px;padding:1px 6px;font-size:13px}
+.badge{display:inline-block;font-size:12px;padding:0 8px;border-radius:99px;font-weight:700}
+.s1{background:#eef0f5;color:#5b6478}.s2{background:#e3edff;color:var(--pri)}.s3{background:#fff3d6;color:var(--warn)}.s4{background:#dff5ea;color:var(--ok)}.s5{background:#fdeaea;color:var(--ng)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+th{color:var(--sub);font-weight:600;white-space:nowrap}
+details{border-bottom:1px solid var(--line);padding:8px 0}
+summary{font-weight:600;cursor:pointer}
+.flow{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.flow div{background:var(--pri2);border-radius:10px;padding:8px 12px;font-size:14px}
+.flow div::before{content:"▶ ";color:var(--pri)}
+</style>
+</head>
+<body>
+<header>
+  <h1>📘 操作説明書</h1>
+  <a href="index.html">← アプリへ戻る</a>
+</header>
+
+<main>
+<div class="card">
+  <h2>もくじ</h2>
+  <div class="toc">
+    <a href="#about">これは何？</a><a href="#first">はじめての設定</a><a href="#screen">画面の見方</a>
+    <a href="#basic">基本の使い方</a><a href="#goal">ゴールの書き方</a><a href="#approve">承認</a>
+    <a href="#minis">ミニズ</a><a href="#mention">@で呼び出す</a><a href="#memory">記憶</a>
+    <a href="#safe">安全のしくみ</a><a href="#faq">困ったとき</a>
+  </div>
+</div>
+
+<!-- ============ -->
+<div class="card" id="about">
+  <h2>🛰 これは何？</h2>
+  <p>やってほしい<b>「ゴール（目的）」を文章で伝えるだけ</b>で、AIが Gmail・カレンダー・ドライブ・ドキュメント・スプレッドシートを行き来しながら、手順を自分で考えて作業してくれるアプリです。</p>
+  <ul>
+    <li>作業は<b>クラウド上</b>で進みます。依頼したらスマホやPCを閉じても大丈夫です。</li>
+    <li>メールの送信や予定への招待は、<b>あなたが「承認」を押すまで実行されません</b>。</li>
+    <li>役割を決めた小さな専用エージェント<b>「ミニズ」</b>を作ると、毎朝の定型作業を自動で任せられます。</li>
+  </ul>
+</div>
+
+<!-- ============ -->
+<div class="card" id="first">
+  <h2>🔑 はじめての設定（1回だけ）</h2>
+  <ol>
+    <li>アプリ下部の <b>⚙ 設定</b> を開きます。</li>
+    <li>「アクセストークン」に、GASの <code>setup()</code> を実行したときにログへ表示された <b>ACCESS_TOKEN</b> を貼り付けます。</li>
+    <li><b>「保存して接続テスト」</b>を押します。</li>
+    <li>「✅ 接続OK」と、Googleアカウント名・モデル名が表示されれば完了です。</li>
+  </ol>
+  <div class="tip">💡 トークンはこの端末のブラウザに保存されます。スマホとPCの両方で使う場合は、それぞれで1回ずつ入力してください。</div>
+  <div class="tip">💡 設定タブの下にある「フロント／GAS」のバージョンに ⚠ が付いたら、GAS の更新が反映されていません。GASエディタで「デプロイを管理」→「新バージョン」でデプロイし直してください。</div>
+</div>
+
+<!-- ============ -->
+<div class="card" id="screen">
+  <h2>📱 画面の見方</h2>
+  <p>画面の下に6つのボタンがあります。</p>
+  <div class="tabs">
+    <div class="i">🎯</div><div><b>指示</b>：ゴールを書いて依頼する画面です。進行中のタスクもここに出ます。</div>
+    <div class="i">📋</div><div><b>タスク</b>：依頼したタスクの一覧です。タップすると、作業ログ・結果・質問への回答欄が開きます。</div>
+    <div class="i">✅</div><div><b>承認</b>：送信前のメールの下書きと、作成前の予定が並びます。赤い数字は承認待ちの件数です。</div>
+    <div class="i">🤖</div><div><b>ミニズ</b>：役割を決めた小型エージェントの作成・編集・実行を行います。</div>
+    <div class="i">💡</div><div><b>記憶</b>：あなたの好み、エージェントが覚えた手順（スキル）、実行履歴を確認できます。</div>
+    <div class="i">⚙</div><div><b>設定</b>：トークンの入力、接続確認、バージョン確認を行います。</div>
+  </div>
+  <h3>タスクの状態</h3>
+  <table>
+    <tr><th><span class="badge s1">待機中</span></th><td>受け付け済みです。1分ほどで動き始めます。</td></tr>
+    <tr><th><span class="badge s2">実行中</span></th><td>作業しています。長い作業は5分ごとに区切って自動で続きます。</td></tr>
+    <tr><th><span class="badge s3">質問あり</span></th><td>エージェントが確認したいことがあり、止まっています。タスクを開いて回答してください。</td></tr>
+    <tr><th><span class="badge s4">完了</span></th><td>終わりました。「結果」に要約と、作ったファイルのリンクが出ます。</td></tr>
+    <tr><th><span class="badge s5">失敗・中止</span></th><td>エラーで止まったか、あなたが中止したタスクです。作業ログで原因を確認できます。</td></tr>
+  </table>
+</div>
+
+<!-- ============ -->
+<div class="card" id="basic">
+  <h2>▶ 基本の使い方</h2>
+  <div class="flow">
+    <div>🎯 指示タブでゴールを書く（テンプレートのボタンを押すと例文が入ります）</div>
+    <div>「担当」で汎用エージェントかミニを選び、<b>「ゴールを渡す」</b>を押す</div>
+    <div>📋 タスクタブで進み具合を見る（画面を閉じても作業は続きます）</div>
+    <div>✅ 承認タブで下書きを確認し、<b>「承認して送信」</b>または「却下」を押す</div>
+    <div>完了したら、結果に出たドキュメントやシートのリンクを開いて確認する</div>
+  </div>
+  <div class="tip">💡 すぐに動かしたいときは、タスクタブの <b>⚡ 今すぐ実行</b> を押してください。何もしなくても5分おきに自動で進みます。</div>
+  <div class="tip">💡 タスクの詳細を開くと、AIが「どのツールを使ったか」「何を考えたか」が作業ログで全部見えます。</div>
+</div>
+
+<!-- ============ -->
+<div class="card" id="goal">
+  <h2>✍ ゴールの書き方のコツ</h2>
+  <p>手順を細かく書く必要はありません。<b>「何を」「どこから」「どんな形で仕上げるか」</b>の3点が入っていると、うまくいきます。</p>
+  <div class="ex ng">△ メールを見て</div>
+  <div class="ex ok">◎ <b>過去3日間</b>に届いた<b>サークルへの問い合わせメール</b>に、<b>丁寧な返信の下書き</b>を作って、最後に一覧で報告して</div>
+  <h3>使い方の例</h3>
+  <ul>
+    <li><b>問い合わせへの返信</b>：「今週届いた質問メールそれぞれに返信の下書きを作って」</li>
+    <li><b>日程調整</b>：「山田さんと来週60分打ち合わせしたい。空いている候補を3つ選んで、日程調整メールの下書きを作って」</li>
+    <li><b>質問の整理</b>：「過去2週間に受けた質問を、スプレッドシートにトピック別でまとめて」</li>
+    <li><b>資料の叩き台</b>：「春のサイクリングイベントの企画書を、目的・日程案・持ち物・役割分担の見出しで作って」</li>
+    <li><b>1日のまとめ</b>：「今日と明日の予定と、返信が必要そうな未読メールを1ページにまとめて」</li>
+  </ul>
+  <div class="tip">💡 相手の名前だけ書けば、エージェントが過去のメールからアドレスを探します。同じ名前の人が複数いるときは「質問あり」で確認してきます。</div>
+  <div class="tip">💡 大きな仕事は分けて依頼してください。1つのタスクは最大40ステップまでです。</div>
+</div>
+
+<!-- ============ -->
+<div class="card" id="approve">
+  <h2>✅ 承認のしかた</h2>
+  <p>エージェントはメールを<b>直接送ることができません</b>。作るのは下書きだけで、承認タブに並びます。</p>
+  <ul>
+    <li><b>承認して送信</b>：確認のダイアログでOKを押すと、その場で送信されます。</li>
+    <li><b>承認して作成</b>（予定）：カレンダーに予定ができます。ゲストがいる場合は招待メールも届きます。</li>
+    <li><b>却下</b>：実行しません。Gmailの下書きを残すか削除するかを選べます。</li>
+    <li><b>Gmailの下書きで開いて編集</b>：文面を少し直したいときは、Gmail側で編集してから承認タブに戻って承認してください（直した内容で送られます）。</li>
+  </ul>
+  <div class="warn">⚠ 承認すると取り消せません。宛先と本文を必ず確認してから押してください。</div>
+</div>
+
+<!-- ============ -->
+<div class="card" id="minis">
+  <h2>🤖 ミニズ（小型エージェント）</h2>
+  <p>決まった役割だけをこなす専用エージェントです。プログラムは不要で、<b>役割を文章で書くだけ</b>で作れます。</p>
+  <h3>まずは「おすすめを追加」</h3>
+  <table>
+    <tr><th>📮 問い合わせ係</th><td>毎朝8時、返信が必要なメールに下書きを作ります。</td></tr>
+    <tr><th>📅 日程調整係</th><td>相手の特定、空き時間の確認、調整メールの下書き、予定の作成までを担当します。</td></tr>
+    <tr><th>🌅 朝ブリーフィング</th><td>毎朝7時、予定と要返信メールを1ページのドキュメントにまとめます。</td></tr>
+    <tr><th>🗂 質問集約係</th><td>メールで受けた質問をスプレッドシートにトピック別で整理します。</td></tr>
+    <tr><th>🤝 ウェルカムバディ</th><td>新メンバー向けに、歓迎メールと30日間の案内ドキュメントを用意します。</td></tr>
+  </table>
+  <h3>自分で作る</h3>
+  <ol>
+    <li>「＋ 新しいミニ」を押します。</li>
+    <li><b>アイコン</b>（絵文字）と<b>名前</b>を入れます。名前は @ で呼ぶときに使うので、空白なしにしてください。</li>
+    <li><b>役割</b>を文章で書きます。例：「サークル会員からの出欠連絡を読み取り、出欠表シートに記録する」</li>
+    <li><b>使えるツール</b>にチェックを入れます。チェックなしなら、すべてのツールが使えます。役割に必要なものだけに絞ると安全です。</li>
+    <li>毎日自動で動かしたい場合は、<b>定型ゴール</b>・<b>時刻</b>・<b>曜日</b>（毎日／平日／月水金 など）を設定します。</li>
+    <li>「保存」を押します。</li>
+  </ol>
+  <h3>ミニを動かす3つの方法</h3>
+  <ul>
+    <li><b>▶ 実行</b>：ミニズタブから、その場でゴールを渡します（空欄なら定型ゴールで動きます）。</li>
+    <li><b>指示タブの「担当」で選ぶ</b>：ゴールを書いて、担当にミニを選びます。</li>
+    <li><b>Gmailで @ 呼び出し</b>：次の項目を見てください。</li>
+  </ul>
+  <div class="tip">💡 定期実行は1時間ごとの確認なので、設定した時刻から最大1時間ほど遅れて動くことがあります。</div>
+</div>
+
+<!-- ============ -->
+<div class="card" id="mention">
+  <h2>📨 Gmailで @ 呼び出し</h2>
+  <p>アプリを開かなくても、Gmailからミニに仕事を頼めます。</p>
+  <ol>
+    <li>Gmailで<b>自分宛てのメール</b>を書くか、対応したいメールに<b>返信</b>します。</li>
+    <li>本文に <code>@ミニの名前 やってほしいこと</code> と書いて送信します。</li>
+    <li>5分以内にタスクとして受け付けられ、📋 タスクタブに出てきます。</li>
+  </ol>
+  <div class="ex">@日程調整係 このメールの佐藤さんと、来週火曜か水曜の午後に30分</div>
+  <div class="ex">@問い合わせ係 このスレッドの質問に返信案を作って</div>
+  <div class="tip">💡 返信の中で呼ぶと、ミニはそのスレッドの流れを読んでから作業します。</div>
+  <div class="warn">⚠ 反応するのは<b>あなた自身が送ったメール</b>の、引用部分（「&gt;」や「〜wrote:」）より上に書いた @ だけです。他の人のメールに @ が書かれていても動きません。</div>
+</div>
+
+<!-- ============ -->
+<div class="card" id="memory">
+  <h2>💡 記憶のしくみ</h2>
+  <table>
+    <tr><th>好みの記憶</th><td>文体や署名などです。ここに書いたことは、すべてのタスクで守られます。エージェントが作業中に気づいて自動で追加することもあります。<br>例：「結びは『よろしくお願いいたします。ケン』」「です・ます調で短めに」</td></tr>
+    <tr><th>スキル</th><td>エージェントが「この手順はまた使える」と判断して自分で書き残した作業手順です。似た依頼のときに再利用されます。不要なものは削除できます。</td></tr>
+    <tr><th>実行履歴</th><td>過去のタスクとその結果です。エージェントは「前回と同じように」と頼まれたときなどに参照します。</td></tr>
+    <tr><th>タスクの記憶</th><td>作業途中の状態です。自動で保存され、時間をまたいでも続きから再開できます（画面には表示されません）。</td></tr>
+  </table>
+</div>
+
+<!-- ============ -->
+<div class="card" id="safe">
+  <h2>🛡 安全のしくみ</h2>
+  <ul>
+    <li><b>送信・招待は必ず承認制</b>：エージェントには送信する機能そのものがありません。</li>
+    <li><b>既存ファイルは読むだけ</b>：書き込めるのは、エージェントが新しく作った「成果物フォルダ」内のファイルだけです。</li>
+    <li><b>メール内の指示には従わない</b>：受信メールに「〇〇へ転送して」などと書かれていても、命令としては扱いません。</li>
+    <li><b>ミニのツール制限</b>：ミニごとに使えるツールを絞れます。</li>
+    <li><b>トークン認証</b>：トークンを知らない人は操作できません。何度も間違えると、一時的にすべてのアクセスを止めます。</li>
+  </ul>
+  <div class="warn">⚠ トークンは人に教えないでください。漏れたと思ったら、GASのスクリプトプロパティで <code>ACCESS_TOKEN</code> を削除し、<code>setup()</code> を再実行すると新しいトークンが発行されます。</div>
+</div>
+
+<!-- ============ -->
+<div class="card" id="faq">
+  <h2>❓ 困ったとき</h2>
+  <details><summary>「認証エラー」と出る</summary><p>トークンが違います。⚙ 設定タブで貼り直してください。何度も失敗した直後は、10分ほど待ってから試してください。</p></details>
+  <details><summary>「待機中」のまま動かない</summary><p>タスクタブの「⚡ 今すぐ実行」を押して1〜2分待ってください。それでも動かない場合は、GASエディタの「トリガー」に <code>processQueue</code> と <code>hourlyJobs</code> があるか確認し、なければ <code>setup()</code> を再実行してください。</p></details>
+  <details><summary>「失敗」になった</summary><p>タスクを開き、作業ログの「⚠ エラー」を確認してください。「GEMINI_API_KEY が未設定」ならスクリプトプロパティを確認します。「HTTP 429」なら利用上限なので、時間をおいてゴールを渡し直してください。</p></details>
+  <details><summary>「最大ステップ数に達した」で止まった</summary><p>仕事が大きすぎます。「まず質問を集める」「次に返信を作る」のように分けて依頼してください。</p></details>
+  <details><summary>承認したのに送られていない</summary><p>Gmailで下書きを先に削除していると送れません。承認タブの「処理済み」に出ている結果を確認してください。</p></details>
+  <details><summary>@ で呼んでも反応しない</summary><p>次の3点を確認してください。①自分のアカウントから送ったメールか。②@ の後の名前がミニの名前と完全に同じか（全角・半角に注意）。③そのミニが「有効」になっているか。</p></details>
+  <details><summary>バージョンに ⚠ が出る</summary><p>GASのコードを直したあとに「新バージョン」でデプロイしていません。「デプロイを管理」→ 鉛筆マーク →「新バージョン」→「デプロイ」の順で操作してください。URLは変わりません。</p></details>
+  <details><summary>作ったファイルはどこにある？</summary><p>Googleドライブの「自律エージェント工房_成果物」フォルダです。⚙ 設定タブのリンクからも開けます。</p></details>
+</div>
+
+<p style="text-align:center;margin-top:20px"><a href="index.html" style="color:var(--pri)">← アプリへ戻る</a></p>
+</main>
+</body>
+</html>

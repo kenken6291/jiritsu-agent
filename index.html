@@ -12,7 +12,9 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto
 header{background:linear-gradient(135deg,#1f3a5f,#2b5fd9);color:#fff;padding:14px 16px 16px;position:sticky;top:0;z-index:5}
 header h1{margin:0;font-size:18px;letter-spacing:.04em}
 header p{margin:2px 0 0;font-size:12px;opacity:.85}
-#conn{position:absolute;right:16px;top:18px;font-size:12px;background:rgba(255,255,255,.18);padding:2px 10px;border-radius:99px}
+#conn{position:absolute;right:16px;top:14px;font-size:12px;background:rgba(255,255,255,.18);padding:2px 10px;border-radius:99px}
+#helpLink{position:absolute;right:16px;top:40px;font-size:12px;color:#fff;text-decoration:none;background:rgba(255,255,255,.28);padding:2px 10px;border-radius:99px}
+header p{padding-right:90px}
 main{max-width:760px;margin:0 auto;padding:14px}
 section{display:none}section.on{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
@@ -67,6 +69,7 @@ a{color:var(--pri);word-break:break-all}
   <h1>🛰 自律エージェント工房 <small id="verTag" style="font-size:11px;font-weight:400;opacity:.8"></small></h1>
   <p>ゴールを渡すだけ。Gmail・カレンダー・ドライブを横断してクラウドで実行</p>
   <div id="conn">未接続</div>
+  <a id="helpLink" href="manual.html">📘 使い方</a>
 </header>
 
 <main>
@@ -79,7 +82,7 @@ a{color:var(--pri);word-break:break-all}
     <label>担当</label>
     <select id="goalMini"><option value="">汎用エージェント（すべてのツール）</option></select>
     <div class="row" style="margin-top:12px"><button id="btnGo">▶ ゴールを渡す</button></div>
-    <p class="note">送信・招待は必ず「承認」タブで確認してから実行されます。依頼後は画面を閉じてもクラウドで作業が続きます（5分ごとに進行）。</p>
+    <p class="note">送信・招待は必ず「承認」タブで確認してから実行されます。依頼後は画面を閉じてもクラウドで作業が続きます（5分ごとに進行）。<a href="manual.html#goal">ゴールの書き方のコツ</a></p>
   </div>
   <div class="card">
     <h2>📋 進行中</h2>
@@ -133,6 +136,7 @@ a{color:var(--pri);word-break:break-all}
     <input id="cfgToken" type="password">
     <div class="row" style="margin-top:12px"><button id="btnSave">保存して接続テスト</button></div>
     <div id="infoBox" class="note" style="margin-top:10px"></div>
+    <p class="note"><a href="manual.html">📘 操作説明書を開く</a></p>
     <div id="verBox" class="note" style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px"></div>
   </div>
 </section>
@@ -152,7 +156,8 @@ a{color:var(--pri);word-break:break-all}
 
 <script src="config.js"></script>
 <script>
-const APP_VERSION = 'v1.1.0';   // ← index.html を更新したら上げる
+const APP_VERSION = 'v1.2.0';        // ← index.html を更新したら上げる
+const REQUIRED_GAS_VERSION = 'v1.1.0'; // ← このフロントが必要とするGASの最低バージョン
 /* ================= 基本 ================= */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -388,12 +393,13 @@ async function testConn(verbose) {
   } catch (e) { $('#conn').textContent = '未接続'; if (verbose) { $('#infoBox').textContent = '❌ ' + e.message; } return false; }
 }
 
+function verNum(v){ return String(v||'').replace(/^v/,'').split('.').map(n=>parseInt(n,10)||0); }
+function verGte(a,b){ const x=verNum(a), y=verNum(b); for(let i=0;i<3;i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0)>(y[i]||0); } return true; }
 function showVersion(gasVer) {
-  const g = gasVer || '不明（Code.gs が古い可能性）';
-  const same = gasVer === APP_VERSION;
-  $('#verTag').textContent = APP_VERSION + (gasVer && !same ? ' ⚠' : '');
-  $('#verBox').innerHTML = `フロント：<b>${esc(APP_VERSION)}</b> ／ GAS：<b>${esc(g)}</b>` +
-    (same ? ' ✅ 一致' : '<br><span style="color:var(--warn)">⚠ バージョンが一致しません。GASを「新バージョン」でデプロイし直したか、ブラウザのキャッシュを確認してください。</span>');
+  const okGas = !!gasVer && verGte(gasVer, REQUIRED_GAS_VERSION);
+  $('#verTag').textContent = APP_VERSION + (okGas ? '' : ' ⚠');
+  $('#verBox').innerHTML = `フロント：<b>${esc(APP_VERSION)}</b> ／ GAS：<b>${esc(gasVer || '不明')}</b>` +
+    (okGas ? ' ✅' : `<br><span style="color:var(--warn)">⚠ GASが古いです（${esc(REQUIRED_GAS_VERSION)} 以上が必要）。Code.gs を貼り直し「新バージョン」でデプロイしてください。</span>`);
 }
 $('#verBox').innerHTML = `フロント：<b>${APP_VERSION}</b> ／ GAS：未接続`;
 
