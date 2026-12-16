@@ -154,7 +154,8 @@ a{color:var(--pri);word-break:break-all}
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const linkify = s => esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
-const cfg = { url: localStorage.getItem('ja_url') || '', token: localStorage.getItem('ja_token') || '' };
+const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbxEXy5rZMFFDDac_gtqGZmQ6pjJZmw4zRErYlGr4wNKYNf9y6hqg8j2BXeIC3hmzgNljg/exec';
+const cfg = { url: localStorage.getItem('ja_url') || DEFAULT_GAS_URL, token: localStorage.getItem('ja_token') || '' };
 let MINIS = [];
 let currentView = 'goal';
 let openTaskId = null;
@@ -383,7 +384,7 @@ async function testConn(verbose) {
 
 /* ================= 起動 ================= */
 (async () => {
-  if (!cfg.url) { show('settings'); return; }
+  if (!cfg.url || !cfg.token) { show('settings'); return; }
   if (await testConn(false)) { try { MINIS = await api('listMinis'); fillMiniSelect(); } catch(e){} refresh(); }
 })();
 setInterval(() => { if (document.visibilityState === 'visible' && cfg.url && ['goal','tasks','approvals'].includes(currentView)) { refresh(); if (openTaskId && !$('#sheet').contains(document.activeElement)) openTask(openTaskId); } }, 20000);
