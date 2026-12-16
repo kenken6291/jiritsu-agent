@@ -26,6 +26,7 @@ Workspace のプランやロールアウトの順番に関係なく、個人の 
 ```
 jiritsu-agent/
 ├─ index.html          … GitHub Pages に置くフロント（スマホ対応）
+├─ config.js           … GAS の URL を書く設定ファイル
 ├─ README.md
 └─ gas/
    ├─ Code.gs          … GAS 本体
@@ -49,9 +50,9 @@ jiritsu-agent/
    表示された `/exec` の URL を控えます。
    ⚠ **Code.gs を直したら、「デプロイを管理」→ 編集 → バージョン「新バージョン」で更新してください。** 保存だけでは反映されません。
 5. **フロントを公開する**
-   `index.html` を GitHub リポジトリ `jiritsu-agent` に push し、Pages を有効にします（`kenken6291.github.io/jiritsu-agent`）。
+   `config.js` の `GAS_URL` に `/exec` の URL を書き、`index.html` と `config.js` を GitHub リポジトリ `jiritsu-agent` に push し、Pages を有効にします（`kenken6291.github.io/jiritsu-agent`）。
 6. **アプリで接続する**
-   ⚙ 設定タブに URL とトークンを入力し、「保存して接続テスト」を押します。
+   ⚙ 設定タブにトークンを入力し、「保存して接続テスト」を押します。
 
 ## 使い方
 

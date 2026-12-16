@@ -64,7 +64,7 @@ a{color:var(--pri);word-break:break-all}
 </head>
 <body>
 <header>
-  <h1>🛰 自律エージェント工房</h1>
+  <h1>🛰 自律エージェント工房 <small id="verTag" style="font-size:11px;font-weight:400;opacity:.8"></small></h1>
   <p>ゴールを渡すだけ。Gmail・カレンダー・ドライブを横断してクラウドで実行</p>
   <div id="conn">未接続</div>
 </header>
@@ -127,12 +127,13 @@ a{color:var(--pri);word-break:break-all}
 <section id="v-settings">
   <div class="card">
     <h2>⚙ 接続設定</h2>
-    <label>GAS ウェブアプリURL</label>
-    <input id="cfgUrl" placeholder="https://script.google.com/macros/s/xxxx/exec">
+    <label>GAS ウェブアプリURL（config.js で設定）</label>
+    <input id="cfgUrl" readonly style="background:#f1f3f8;color:var(--sub);font-size:12px">
     <label>アクセストークン（setup() 実行ログに表示）</label>
     <input id="cfgToken" type="password">
     <div class="row" style="margin-top:12px"><button id="btnSave">保存して接続テスト</button></div>
     <div id="infoBox" class="note" style="margin-top:10px"></div>
+    <div id="verBox" class="note" style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px"></div>
   </div>
 </section>
 </main>
@@ -149,21 +150,24 @@ a{color:var(--pri);word-break:break-all}
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 
+<script src="config.js"></script>
 <script>
+const APP_VERSION = 'v1.1.0';   // ← index.html を更新したら上げる
 /* ================= 基本 ================= */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const linkify = s => esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
-const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbxEXy5rZMFFDDac_gtqGZmQ6pjJZmw4zRErYlGr4wNKYNf9y6hqg8j2BXeIC3hmzgNljg/exec';
-const cfg = { url: localStorage.getItem('ja_url') || DEFAULT_GAS_URL, token: localStorage.getItem('ja_token') || '' };
+const cfg = { url: (window.APP_CONFIG && window.APP_CONFIG.GAS_URL) || '', token: localStorage.getItem('ja_token') || '' };
 let MINIS = [];
+$('#verTag').textContent = APP_VERSION;
 let currentView = 'goal';
 let openTaskId = null;
 
 function toast(msg){ const t=$('#toast'); t.textContent=msg; t.style.display='block'; clearTimeout(toast._t); toast._t=setTimeout(()=>t.style.display='none',2600); }
 
 async function api(action, data = {}) {
-  if (!cfg.url || !cfg.token) throw new Error('設定タブでURLとトークンを入力してください');
+  if (!cfg.url) throw new Error('config.js に GAS_URL を設定してください');
+  if (!cfg.token) throw new Error('設定タブでトークンを入力してください');
   const res = await fetch(cfg.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: cfg.token, action, ...data }) });
   const j = await res.json();
   if (!j.ok) throw new Error(j.error || 'エラー');
@@ -366,21 +370,32 @@ async function delPref(id){ try{ await api('deletePref',{id}); loadMemory(); }ca
 async function delSkill(name){ if(!confirm('スキル「'+name+'」を削除しますか？')) return; try{ await api('deleteSkill',{name}); loadMemory(); }catch(e){ toast(e.message); } }
 
 /* ================= 設定 ================= */
-$('#cfgUrl').value = cfg.url; $('#cfgToken').value = cfg.token;
+$('#cfgUrl').value = cfg.url || '（未設定：config.js を確認）'; $('#cfgToken').value = cfg.token;
+localStorage.removeItem('ja_url');
 $('#btnSave').onclick = async () => {
-  cfg.url = $('#cfgUrl').value.trim(); cfg.token = $('#cfgToken').value.trim();
-  localStorage.setItem('ja_url', cfg.url); localStorage.setItem('ja_token', cfg.token);
+  cfg.token = $('#cfgToken').value.trim();
+  localStorage.setItem('ja_token', cfg.token);
   await testConn(true);
 };
 async function testConn(verbose) {
   try {
     const i = await api('info');
     $('#conn').textContent = '接続中';
+    showVersion(i.version);
     $('#infoBox').innerHTML = `✅ 接続OK<br>アカウント：${esc(i.email)}<br>モデル：${esc(i.model)} ${i.hasKey?'':'<b style="color:var(--ng)">（GEMINI_API_KEY未設定）</b>'}<br><a href="${esc(i.sheetUrl)}" target="_blank">データ（スプレッドシート）</a> ／ <a href="${esc(i.folderUrl)}" target="_blank">成果物フォルダ</a>`;
     if (verbose) toast('接続できました');
     return true;
   } catch (e) { $('#conn').textContent = '未接続'; if (verbose) { $('#infoBox').textContent = '❌ ' + e.message; } return false; }
 }
+
+function showVersion(gasVer) {
+  const g = gasVer || '不明（Code.gs が古い可能性）';
+  const same = gasVer === APP_VERSION;
+  $('#verTag').textContent = APP_VERSION + (gasVer && !same ? ' ⚠' : '');
+  $('#verBox').innerHTML = `フロント：<b>${esc(APP_VERSION)}</b> ／ GAS：<b>${esc(g)}</b>` +
+    (same ? ' ✅ 一致' : '<br><span style="color:var(--warn)">⚠ バージョンが一致しません。GASを「新バージョン」でデプロイし直したか、ブラウザのキャッシュを確認してください。</span>');
+}
+$('#verBox').innerHTML = `フロント：<b>${APP_VERSION}</b> ／ GAS：未接続`;
 
 /* ================= 起動 ================= */
 (async () => {

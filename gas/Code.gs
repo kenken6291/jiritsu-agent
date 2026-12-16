@@ -14,6 +14,7 @@
  *   ACCESS_TOKEN / SHEET_ID / FOLDER_ID / STATE_FOLDER_ID : setup() が作成
  */
 
+const GAS_VERSION = 'v1.1.0';   // ← Code.gs を更新したら上げる（新バージョンでデプロイ）
 const P = PropertiesService.getScriptProperties();
 const TZ = 'Asia/Tokyo';
 const MAX_STEPS = 40;                     // 1タスクあたりの最大ステップ数
@@ -69,7 +70,7 @@ function setup() {
 /* =========================================================
  * Web API（GitHub Pages から text/plain で POST）
  * ========================================================= */
-function doGet() { return json({ ok: true, app: 'jiritsu-agent' }); }
+function doGet() { return json({ ok: true, app: 'jiritsu-agent', version: GAS_VERSION }); }
 
 function doPost(e) {
   let req;
@@ -99,6 +100,7 @@ const API = {
   ping: () => ({ pong: true }),
 
   info: () => ({
+    version: GAS_VERSION,
     email: Session.getEffectiveUser().getEmail(),
     model: P.getProperty('GEMINI_MODEL') || 'gemini-flash-latest',
     sheetUrl: db().getUrl(),
